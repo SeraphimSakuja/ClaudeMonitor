@@ -771,7 +771,7 @@ echo "  dem gebauten Binary; Aufruf je Rechner im Kopf des Skripts)."
 echo
 echo "  Veröffentlichen — die Reihenfolge ist bindend:"
 echo "    1. Offene Handtests der Linux-Linie am eben gebauten $TAR_NAME"
-echo "       fahren (MF-Docs/ClaudeMonitor/Manuelle_Tests_offen.md, Verfahren:"
+echo "       fahren (DaedalusV/projekte/ClaudeMonitor/Manuelle_Tests_offen.md, Verfahren:"
 echo "       mf-release SCHRITT 4f). Ohne offene Punkte der Linie entfällt der Schritt."
 echo "    2. GitHub-Release v$SHORT_VERSION anlegen (oder das vorhandene öffnen) und"
 echo "       $TAR_NAME sowie $(basename "$SHA_FILE") als Assets hochladen."
