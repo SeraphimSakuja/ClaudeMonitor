@@ -402,7 +402,7 @@ RELEASE_NOTES="$RELEASES_DIR/ClaudeMonitor-$SHORT_VERSION.md"
   Sparkle zeigt sonst ein leeres Notizfeld im Update-Dialog.
   Abhilfe: Datei anlegen (Markdown, Basisname identisch zum DMG) und den
   Abschnitt zu v$SHORT_VERSION aus
-  MF-Docs/ClaudeMonitor/Changelog_Erledigt.md hineinkopieren."
+  python3 \$MF_ORT_INFRA/tools/karten.py changelog ClaudeMonitor hineinkopieren."
 
 # WÄCHTER: Sparkle-Werkzeuge auflösbar (setzt SPARKLE_BIN).
 resolve_sparkle_tools "$DERIVED_PRODUCTS"
@@ -696,7 +696,7 @@ echo "  Appcast im Repo: $DOCS_APPCAST"
 echo
 echo "  Veröffentlichen — die Reihenfolge ist bindend:"
 echo "    1. Offene Handtests der macOS-Linie am eben gebauten $(basename "$DMG")"
-echo "       fahren (MF-Docs/ClaudeMonitor/Manuelle_Tests_offen.md, Verfahren:"
+echo "       fahren (DaedalusV/projekte/ClaudeMonitor/Manuelle_Tests_offen.md, Verfahren:"
 echo "       mf-release SCHRITT 4f). Ohne offene Punkte der Linie entfällt der Schritt."
 echo "    2. Repository öffentlich schalten (falls noch nicht) und GitHub Pages"
 echo "       auf Branch main / Ordner /docs stellen."
