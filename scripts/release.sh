@@ -34,8 +34,11 @@
 # generate_appcast per --ed-key-file gereicht:
 #
 #   generate_keys --account ClaudeMonitor
-#   generate_keys --account ClaudeMonitor -x ~/MF-Projects/.secrets/ClaudeMonitor/sparkle_ed25519.key
-#   chmod 600 ~/MF-Projects/.secrets/ClaudeMonitor/sparkle_ed25519.key
+#   generate_keys --account ClaudeMonitor -x <Wurzel>/.secrets/ClaudeMonitor/sparkle_ed25519.key
+#   chmod 600 <Wurzel>/.secrets/ClaudeMonitor/sparkle_ed25519.key
+#
+# <Wurzel> ist der Ordner der MF-Projekte: $MF_ORT_PROJEKTE, sonst
+# ~/dev/MF-Projects, falls vorhanden, sonst ~/MF-Projects.
 #
 # Bewusst die Datei und nicht der Schlüsselbund: Ein Keychain-Zugriff kann mitten
 # im Release einen GUI-Dialog aufwerfen und den Lauf blockieren.
@@ -77,7 +80,15 @@ RELEASES_DIR="${CLAUDEMONITOR_RELEASES_DIR:-$PROJECT_DIR/releases}"
 APPCAST="$RELEASES_DIR/appcast.xml"
 DOCS_APPCAST="$PROJECT_DIR/docs/appcast.xml"
 
-SPARKLE_KEY_FILE="${CLAUDEMONITOR_SPARKLE_KEY:-$HOME/MF-Projects/.secrets/ClaudeMonitor/sparkle_ed25519.key}"
+# Wurzel der MF-Projekte: MF_ORT_PROJEKTE, sonst ~/dev/MF-Projects, falls
+# vorhanden, sonst ~/MF-Projects.
+MF_WURZEL="${MF_ORT_PROJEKTE:-}"
+if [ -z "$MF_WURZEL" ]; then
+  MF_WURZEL="$HOME/dev/MF-Projects"
+  [ -d "$MF_WURZEL" ] || MF_WURZEL="$HOME/MF-Projects"
+fi
+
+SPARKLE_KEY_FILE="${CLAUDEMONITOR_SPARKLE_KEY:-$MF_WURZEL/.secrets/ClaudeMonitor/sparkle_ed25519.key}"
 
 # Die Teil-Plist der Arbeitskopie mit den Sparkle-Keys. Xcode MERGT sie beim
 # Bauen mit den generierten Keys ins Bundle — dass das passiert, prüft der

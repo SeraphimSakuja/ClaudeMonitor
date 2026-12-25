@@ -35,8 +35,10 @@
 #   sign    --unsigned <Datei>   build/linux/linux-latest.unsigned.json
 #           --out <Datei>        build/linux/linux-latest.signed.json
 #           Schlüssel: $CLAUDEMONITOR_SPARKLE_KEY, sonst
-#           ~/MF-Projects/.secrets/ClaudeMonitor/sparkle_ed25519.key — dieselbe
+#           <Wurzel>/.secrets/ClaudeMonitor/sparkle_ed25519.key — dieselbe
 #           Datei wie in scripts/release.sh (Base64 des 32-Byte-Seeds).
+#           <Wurzel>: $MF_ORT_PROJEKTE, sonst ~/dev/MF-Projects, falls
+#           vorhanden, sonst ~/MF-Projects.
 #           OpenSSL ≥ 3: $OPENSSL, sonst `openssl` im PATH, sonst Homebrew
 #           `openssl@3`. macOS bringt LibreSSL mit; das signiert kein Ed25519
 #           über rohe Bytes (`brew install openssl@3`).
@@ -104,7 +106,13 @@ cmd_sign() {
       *) fail "Unbekanntes Argument für sign: $1" ;;
     esac
   done
-  local key_file="${CLAUDEMONITOR_SPARKLE_KEY:-$HOME/MF-Projects/.secrets/ClaudeMonitor/sparkle_ed25519.key}"
+  # Wurzel wie in scripts/release.sh.
+  local mf_wurzel="${MF_ORT_PROJEKTE:-}"
+  if [ -z "$mf_wurzel" ]; then
+    mf_wurzel="$HOME/dev/MF-Projects"
+    [ -d "$mf_wurzel" ] || mf_wurzel="$HOME/MF-Projects"
+  fi
+  local key_file="${CLAUDEMONITOR_SPARKLE_KEY:-$mf_wurzel/.secrets/ClaudeMonitor/sparkle_ed25519.key}"
 
   echo "▸ sign"
   # Nie im Container: dort hat der Schlüssel nichts zu suchen (Kopf von
