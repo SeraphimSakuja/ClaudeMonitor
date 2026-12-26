@@ -4,6 +4,7 @@
 # Linux-Tarball samt Prüfsumme und Manifest.
 #
 #   docker run --rm --user "$(id -u):$(id -g)" \
+#     --memory 8g --memory-swap 8g \
 #     -v "$PWD:/work" -w /work \
 #     --tmpfs /hometmp:exec,mode=0777 --tmpfs /worktmp:exec,mode=0777 \
 #     -e HOME=/hometmp -e TMPDIR=/worktmp \
@@ -355,6 +356,7 @@ HOST_GLIBC="$(ldd --version | head -n 1 | grep -oE '[0-9]+\.[0-9]+$' || true)"
   Zielsystemen nicht mehr lädt — und der Lauf wäre trotzdem grün.
   Abhilfe — im Bauimage starten:
     docker run --rm --user \"\$(id -u):\$(id -g)\" \\
+      --memory 8g --memory-swap 8g \\
       -v \"\$PWD:/work\" -w /work \\
       --tmpfs /hometmp:exec,mode=0777 --tmpfs /worktmp:exec,mode=0777 \\
       -e HOME=/hometmp -e TMPDIR=/worktmp \\
