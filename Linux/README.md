@@ -48,6 +48,7 @@ with a *toolchain* error rather than a source error.
 ```sh
 docker run --rm \
   --user "$(id -u):$(id -g)" \
+  --memory 8g --memory-swap 8g \
   -v "$PWD:/work" -w /work \
   --tmpfs /hometmp:exec,mode=0777 \
   --tmpfs /worktmp:exec,mode=0777 \
