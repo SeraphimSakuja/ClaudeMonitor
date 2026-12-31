@@ -504,7 +504,8 @@ busctl --user call org.claudemonitor.Tray /Popover org.claudemonitor.Tray.Popove
 ```
 
 Protocol 1 grew four keys in CM-42, all additive and always present: `contentText` (`"Loading…"` /
-`"No accounts in claude-swap"` for `loading`/`empty`, else `null`), `issue.isSevere`, `panel.title`
+`"No accounts in claude-swap"` for `loading`/`empty` — `"All accounts are disabled in claude-swap"`
+for `empty` when every account is disabled — else `null`), `issue.isSevere`, `panel.title`
 and `panel.<mode>.label`. The extension invents no text of its own.
 
 ## The GNOME extension (CM-42)

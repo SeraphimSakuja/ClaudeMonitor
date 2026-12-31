@@ -259,6 +259,11 @@ public struct TrayPopoverState: Codable, Equatable, Sendable {
         case .empty:
             content = "empty"
             contentText = TrayTexts.noAccounts
+        case .allDisabled:
+            // Derselbe `content`-Wert wie `empty`, nur ein anderer Text: Das
+            // Protokoll und die Extension bleiben unverändert.
+            content = "empty"
+            contentText = TrayTexts.allAccountsDisabled
         case .issueOnly:
             content = "issueOnly"
             contentText = nil

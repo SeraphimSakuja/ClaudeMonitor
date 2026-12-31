@@ -58,7 +58,7 @@ public enum TrayPresentation {
 
     /// Der Modus der Leiste ist auf Linux **fest** ``MenuBarMode/overview``.
     ///
-    /// Der Umschalter (`MonitorPopoverView.swift:143-146`) bleibt im Menü
+    /// Der Umschalter (`MonitorPopoverView.swift:146-149`) bleibt im Menü
     /// abgetrennt (§3.1): Er bräuchte eine Persistenz, und der Tray-Prozess hat
     /// zugesagt, nie zu schreiben. Das Popover (CM-41) bekommt beide
     /// Segmentsätze (``TrayPopoverState/panel``) und schaltet selbst um; der
@@ -152,7 +152,7 @@ public enum TrayPresentation {
     /// | Posten (`MonitorPopoverView.swift`) | Hier | Grund |
     /// |---|---|---|
     /// | Kopfzeile „ClaudeMonitor" (`:59`) | drin | Menükopf |
-    /// | Versionszeile (`:65,304-309`) | drin | einzige Auskunft, welche Fassung läuft |
+    /// | Versionszeile (`:65,307-312`) | drin | einzige Auskunft, welche Fassung läuft |
     /// | „Jetzt aktualisieren" (`:69-77`) | drin | sonst wartet man bis zu 30 s |
     /// | Hinweisbalken (`IssueBannerView`) Titel + Erklärung | drin | erklärt, warum keine Zahlen da sind |
     /// | Hinweisbalken Diagnose-Detail (`IssueBannerView.swift:63-72`) | **draußen** | enthält Pfade und fremden Decoder-Text; ein Menüeintrag ist weder markierbar noch mehrzeilig, und der Wert gehört in die Diagnose, nicht in die Oberfläche. Er geht redigiert nach stderr. |
@@ -161,12 +161,12 @@ public enum TrayPresentation {
     /// | Fensterzeilen (`LimitWindowRowView`) | drin | ohne sie keine Zahlen |
     /// | Fortschrittsbalken (`LimitWindowRowView.swift:37-39`) | **draußen** | ein dbusmenu-Eintrag ist eine Textzeile; die Zahl steht daneben |
     /// | Kärtchen-Fußzeile „Updated … ago" (`AccountCardView.swift:36-41`) | drin | bedingt, wie dort |
-    /// | „Loading…"/„No accounts" (`:96-103`) | drin | sonst wäre ein leeres Menü mehrdeutig |
-    /// | Globale Fußzeile „Checked … ago" (`:284-288`) | drin | Einordnung des Datenalters |
-    /// | „Beenden" (`:292-297`) | drin | **Pflicht** — ein residenter Prozess ohne Programmmenü wäre sonst nicht beendbar |
-    /// | Umschalter Aktiv/Überblick (`:143-146`) | **draußen** (Menü) | abgetrennte Randmenge §3.1, bräuchte Persistenz; das Popover bekommt beide Segmentsätze (CM-41) und schaltet selbst. Popover = Extension, eingebettet, `--install-gnome-extension` (CM-43) |
-    /// | „Beim Anmelden starten" (`:170-200`) | drin — `CM-30` | ankreuzbar, spiegelt `systemctl --user is-enabled`; bei Maske oder nicht messbarem Zustand gesperrt mit einer Hinweiszeile (``TrayAutostartDisplay``) |
-    /// | Update-Block (`:208-278`) | drin — `CM-37` | „Automatic updates" ankreuzbar, spiegelt `is-enabled` des Timers (``TrayAutoUpdateDisplay``); „Check for updates now" startet `--update` als Kindprozess, das Ergebnis steht als eine Zeile darunter (``TrayUpdateCheck``). Sparkle selbst bleibt macOS-only |
+    /// | „Loading…"/„No accounts"/„All accounts are disabled" (`:96-106`) | drin | sonst wäre ein leeres Menü mehrdeutig |
+    /// | Globale Fußzeile „Checked … ago" (`:287-291`) | drin | Einordnung des Datenalters |
+    /// | „Beenden" (`:295-300`) | drin | **Pflicht** — ein residenter Prozess ohne Programmmenü wäre sonst nicht beendbar |
+    /// | Umschalter Aktiv/Überblick (`:146-149`) | **draußen** (Menü) | abgetrennte Randmenge §3.1, bräuchte Persistenz; das Popover bekommt beide Segmentsätze (CM-41) und schaltet selbst. Popover = Extension, eingebettet, `--install-gnome-extension` (CM-43) |
+    /// | „Beim Anmelden starten" (`:173-203`) | drin — `CM-30` | ankreuzbar, spiegelt `systemctl --user is-enabled`; bei Maske oder nicht messbarem Zustand gesperrt mit einer Hinweiszeile (``TrayAutostartDisplay``) |
+    /// | Update-Block (`:211-281`) | drin — `CM-37` | „Automatic updates" ankreuzbar, spiegelt `is-enabled` des Timers (``TrayAutoUpdateDisplay``); „Check for updates now" startet `--update` als Kindprozess, das Ergebnis steht als eine Zeile darunter (``TrayUpdateCheck``). Sparkle selbst bleibt macOS-only |
     static func menu(
         for state: MonitorViewState,
         now: Date,
@@ -197,10 +197,12 @@ public enum TrayPresentation {
             items.append(.information(key: "content.loading", label: TrayTexts.loading))
         case .empty:
             items.append(.information(key: "content.empty", label: TrayTexts.noAccounts))
+        case .allDisabled:
+            items.append(.information(key: "content.empty", label: TrayTexts.allAccountsDisabled))
         case .accounts(let accounts):
             // Reihenfolge: nach Account-Nummer, nicht nach Ranking — das Menü
             // ist die Nachschlage-, nicht die Empfehlungsansicht
-            // (Fachentscheid 5.4, `PopoverContent.swift:36-48`).
+            // (Fachentscheid 5.4, `PopoverContent.swift:39-51`).
             for (index, account) in accounts.enumerated() {
                 if index > 0 { items.append(.separator(key: "account.\(account.id).separator")) }
                 items += card(for: account, now: now)

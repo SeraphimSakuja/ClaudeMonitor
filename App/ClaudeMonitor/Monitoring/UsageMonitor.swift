@@ -114,13 +114,13 @@ final class UsageMonitor: ObservableObject {
             // intern liest und verwirft) für die Diagnose unten — reiner,
             // zustandsloser Zweitzugriff auf dieselbe, bereits gedeckelte
             // Quelle (L1), keine neue Kopplung.
-            let knownAccountCount = UsageStoreLocator
+            let enabledAccountCount = UsageStoreLocator
                 .locate(environment: ProcessInfo.processInfo.environment,
                         homeDirectory: FileManager.default.homeDirectoryForCurrentUser,
                         fileManager: .default)
-                .flatMap { AccountSequenceReader.read(forStoreAt: $0).knownAccounts?.count }
-            guard case .success(let snapshot) = result else { return (result, nil, knownAccountCount) }
-            return (result, writer.write(snapshot), knownAccountCount)
+                .flatMap { AccountSequenceReader.read(forStoreAt: $0).enabledKnownAccountCount }
+            guard case .success(let snapshot) = result else { return (result, nil, enabledAccountCount) }
+            return (result, writer.write(snapshot), enabledAccountCount)
         }.value
 
         state = state.reduced(with: outcome.0)
@@ -130,22 +130,22 @@ final class UsageMonitor: ObservableObject {
         }
 
         if let issue = state.issue { log(issue) }
-        logIdentityDriftIfNeeded(result: outcome.0, knownAccountCount: outcome.2)
+        logIdentityDriftIfNeeded(result: outcome.0, enabledAccountCount: outcome.2)
     }
 
     /// CM-18: Bedingung selbst steht framework-frei in ``IdentityDriftDiagnostic``
     /// (Shared) — hier nur der Log-Aufruf. Nur Zahlen, keine E-Mail/
     /// `organizationUuid` — sonst kippt die PII-Linie aus ``log(_:)``.
-    private func logIdentityDriftIfNeeded(result: UsageStoreReadResult, knownAccountCount: Int?) {
+    private func logIdentityDriftIfNeeded(result: UsageStoreReadResult, enabledAccountCount: Int?) {
         guard case .success(let snapshot) = result,
               IdentityDriftDiagnostic.isSuspected(
                 accountsIsEmpty: snapshot.accounts.isEmpty,
-                knownAccountCount: knownAccountCount
+                knownAccountCount: enabledAccountCount
               )
         else { return }
         logger.debug(
             """
-            sequence.json kennt \(knownAccountCount ?? 0, privacy: .public) Account(s), aber usage.json \
+            sequence.json kennt \(enabledAccountCount ?? 0, privacy: .public) aktivierte(n) Account(s), aber usage.json \
             ergab dazu keinen Treffer — möglicherweise Identitäts-Drift statt „kein Account mehr".
             """
         )

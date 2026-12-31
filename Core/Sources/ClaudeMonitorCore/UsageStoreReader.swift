@@ -130,11 +130,13 @@ public struct UsageStoreReader: Sendable {
         // Zahlen-Zwischenspeicher: Eine Zeile, die claude-swap nicht mehr kennt,
         // trägt eingefrorene Werte und rangierte mit ihnen als „bester Account".
         // Deshalb hier — nach der Schemaprüfung, vor jeder Abbildung — aus der
-        // Menge werfen. Sagt die Nebenquelle nichts, wird nicht gefiltert.
+        // Menge werfen. Ebenso jeden deaktivierten Account (`cswap disable`):
+        // Er darf weder gelistet noch gerankt werden. Sagt die Nebenquelle
+        // nichts, wird nicht gefiltert.
         let accounts = Array(
             (raw.accounts ?? [:])
                 .filter {
-                    sequence.recognizes(
+                    !sequence.isDisabled($0.key) && sequence.recognizes(
                         id: $0.key,
                         email: $0.value.email,
                         organizationUuid: $0.value.organizationUuid
@@ -155,7 +157,8 @@ public struct UsageStoreReader: Sendable {
             AccountsSnapshot(
                 accounts: accounts,
                 capturedAt: now,
-                sourceSchemaVersion: ClaudeMonitorCore.supportedSchemaVersion
+                sourceSchemaVersion: ClaudeMonitorCore.supportedSchemaVersion,
+                allAccountsDisabled: sequence.allAccountsDisabled
             )
         )
     }

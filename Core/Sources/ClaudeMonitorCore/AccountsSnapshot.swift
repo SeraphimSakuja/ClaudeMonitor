@@ -34,17 +34,23 @@ public struct AccountsSnapshot: Sendable, Codable, Equatable {
     /// `schemaVersion` der gelesenen Quelle — damit ein alter Snapshot im
     /// App-Group-Container später noch einordbar bleibt.
     public let sourceSchemaVersion: Int
+    /// `true`, wenn claude-swap Accounts führt und alle deaktiviert sind (siehe
+    /// ``AccountSequenceInfo/allAccountsDisabled``). Additiv: Fehlt das Feld,
+    /// gilt `false` — deshalb ohne neue Layout-Version.
+    public let allAccountsDisabled: Bool
 
     public init(
         accounts: [MonitoredAccount],
         capturedAt: Date,
         sourceSchemaVersion: Int,
-        formatVersion: Int = AccountsSnapshot.currentFormatVersion
+        formatVersion: Int = AccountsSnapshot.currentFormatVersion,
+        allAccountsDisabled: Bool = false
     ) {
         self.formatVersion = formatVersion
         self.accounts = accounts
         self.capturedAt = capturedAt
         self.sourceSchemaVersion = sourceSchemaVersion
+        self.allAccountsDisabled = allAccountsDisabled
     }
 
     /// Prüft die Layout-Version beim Decodieren hart: Ein Snapshot aus einer
@@ -71,6 +77,7 @@ public struct AccountsSnapshot: Sendable, Codable, Equatable {
         accounts = try container.decode([MonitoredAccount].self, forKey: .accounts)
         capturedAt = try container.decode(Date.self, forKey: .capturedAt)
         sourceSchemaVersion = try container.decode(Int.self, forKey: .sourceSchemaVersion)
+        allAccountsDisabled = try container.decodeIfPresent(Bool.self, forKey: .allAccountsDisabled) ?? false
     }
 
     /// Accounts nach Verfügbarkeit sortiert, bester zuerst.

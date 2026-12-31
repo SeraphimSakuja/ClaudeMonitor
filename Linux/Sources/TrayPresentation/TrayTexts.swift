@@ -55,7 +55,7 @@ public enum TrayTexts {
     public static let quit = "Quit"
 
     /// CM-30 · F9: Quellschlüssel der macOS-Fassung
-    /// (`MonitorPopoverView.swift:176`); „Beim Anmelden starten" ist nur
+    /// (`MonitorPopoverView.swift:179`); „Beim Anmelden starten" ist nur
     /// dessen deutsche Übersetzung.
     public static let startAtLogin = "Start at login"
 
@@ -127,15 +127,16 @@ public enum TrayTexts {
 
     public static let loading = "Loading…"
     public static let noAccounts = "No accounts in claude-swap"
+    public static let allAccountsDisabled = "All accounts are disabled in claude-swap"
     public static let noUsableData = "No usable data"
 
     /// Modus-Zeile der Panel-Anzeige im Popover (CM-42). „Panel" ersetzt das
-    /// „Menu bar" der macOS-Fassung (`MonitorPopoverView.swift:140`).
+    /// „Menu bar" der macOS-Fassung (`MonitorPopoverView.swift:143`).
     public static let panelModeTitle = "Panel"
     public static let activeAccountMode = "Active account"
     public static let overviewMode = "Overview"
 
-    /// Globale Fußzeile („Checked … ago", `MonitorPopoverView.swift:284-288`).
+    /// Globale Fußzeile („Checked … ago", `MonitorPopoverView.swift:287-291`).
     public static func checked(ago age: String) -> String { "Checked \(age) ago" }
 
     /// Fußzeile eines Kärtchens („Updated … ago", `AccountCardView.swift:38`).

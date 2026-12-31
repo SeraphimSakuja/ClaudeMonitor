@@ -16,7 +16,8 @@ public enum IdentityDriftDiagnostic {
     ///   - accountsIsEmpty: `true`, wenn der Lesedurchlauf keinen einzigen
     ///     Account ergab (`AccountsSnapshot.accounts.isEmpty`).
     ///   - knownAccountCount: Anzahl der Accounts, die `sequence.json` kennt
-    ///     (`AccountSequenceInfo.knownAccounts?.count`) — `nil`, wenn die
+    ///     und nicht deaktiviert führt — deaktivierte fehlen absichtlich
+    ///     (`AccountSequenceInfo.enabledKnownAccountCount`); `nil`, wenn die
     ///     Quelle nichts gesagt hat (Datei fehlt, kaputt); dieser Fall ist
     ///     **keine** Drift, sondern die bereits bekannte Fail-open-Lage.
     public static func isSuspected(accountsIsEmpty: Bool, knownAccountCount: Int?) -> Bool {

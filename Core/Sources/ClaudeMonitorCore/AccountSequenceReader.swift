@@ -19,7 +19,8 @@ public struct AccountIdentity: Sendable, Equatable {
 }
 
 /// Was claude-swaps `sequence.json` über die Accounts sagt: **welche es
-/// überhaupt gibt**, welcher gerade **aktiv** ist und wie sie **kurz** heißen.
+/// überhaupt gibt**, welche davon **deaktiviert** sind, welcher gerade **aktiv**
+/// ist und wie sie **kurz** heißen.
 ///
 /// Die Mengenaussage ist die tragende: `sequence.json` ist die Verwaltung,
 /// `cache/usage.json` nur der Zahlen-Zwischenspeicher. Eine Zeile, die dort
@@ -55,6 +56,18 @@ public struct AccountSequenceInfo: Sendable, Equatable {
     ///   nach dem letzten Account ⇒ es bleibt **nichts** übrig.
     public let knownAccounts: [String: AccountIdentity]?
 
+    /// Kennungen der Accounts, die claude-swap mit `"disabled": true` führt
+    /// (`cswap disable`; `cswap enable` entfernt den Schlüssel wieder). Sie
+    /// werden nicht angezeigt, auch nicht der aktive.
+    ///
+    /// Unabhängig von ``knownAccounts``: Ein Eintrag ohne `email` verwirft die
+    /// Identitätsmenge, nicht aber diese Angabe.
+    public let disabledAccountIDs: Set<String>
+
+    /// `true`, wenn claude-swap Accounts führt und **jeder** davon deaktiviert
+    /// ist — damit der Leerzustand nicht „keine Accounts" behauptet.
+    public let allAccountsDisabled: Bool
+
     /// Nichts bekannt — der Zustand bei fehlender oder unbrauchbarer Datei.
     ///
     /// ⚠️ `knownAccounts` ist hier bewusst `nil` und **nicht** `[:]`: Mit einer
@@ -67,11 +80,15 @@ public struct AccountSequenceInfo: Sendable, Equatable {
     public init(
         activeAccountID: String?,
         aliases: [String: String],
-        knownAccounts: [String: AccountIdentity]? = nil
+        knownAccounts: [String: AccountIdentity]? = nil,
+        disabledAccountIDs: Set<String> = [],
+        allAccountsDisabled: Bool = false
     ) {
         self.activeAccountID = activeAccountID
         self.aliases = aliases
         self.knownAccounts = knownAccounts
+        self.disabledAccountIDs = disabledAccountIDs
+        self.allAccountsDisabled = allAccountsDisabled
     }
 
     /// Kurzname dieses Accounts, falls einer hinterlegt ist.
@@ -79,6 +96,15 @@ public struct AccountSequenceInfo: Sendable, Equatable {
 
     /// Ob dieser Account der aktive ist.
     public func isActive(_ id: String) -> Bool { activeAccountID == id }
+
+    /// Ob claude-swap diesen Account deaktiviert hat.
+    public func isDisabled(_ id: String) -> Bool { disabledAccountIDs.contains(id) }
+
+    /// Wie viele der bekannten Accounts nicht deaktiviert sind; `nil`, solange
+    /// ``knownAccounts`` `nil` ist.
+    public var enabledKnownAccountCount: Int? {
+        knownAccounts.map { Set($0.keys).subtracting(disabledAccountIDs).count }
+    }
 
     /// Ob claude-swap diesen Account (noch) kennt — die Regel, nach der eine
     /// Zeile aus `cache/usage.json` überhaupt angezeigt wird.
@@ -125,8 +151,8 @@ public struct AccountSequenceInfo: Sendable, Equatable {
 /// und `settings.json` mit 1). Leitplanke L4 („Schema hart prüfen") ist hier
 /// deshalb nicht anwendbar — eine bewusste, dokumentierte Abweichung. Getragen
 /// wird sie davon, dass ein Missverständnis hier nie zu falschen **Zahlen**
-/// führen kann: Es steht höchstens ein Pfeil an der falschen Stelle oder ein
-/// Kurzname fehlt.
+/// führen kann: Es steht höchstens ein Pfeil an der falschen Stelle, ein
+/// Kurzname fehlt oder ein Account wird zu viel oder zu wenig gezeigt.
 ///
 /// Jeder Fehlfall — Datei fehlt, unlesbar, kein JSON, unerwarteter Aufbau, halb
 /// geschriebener Stand — ergibt ``AccountSequenceInfo/empty``. Es gibt bewusst
@@ -219,7 +245,30 @@ public enum AccountSequenceReader {
             }
         }
 
-        return AccountSequenceInfo(activeAccountID: activeID, aliases: aliases, knownAccounts: known)
+        let disabled = disabledIDs(from: accountsObject)
+        let allDisabled = !disabled.isEmpty && disabled.count == accountsObject?.count
+
+        return AccountSequenceInfo(
+            activeAccountID: activeID,
+            aliases: aliases,
+            knownAccounts: known,
+            disabledAccountIDs: disabled,
+            allAccountsDisabled: allDisabled
+        )
+    }
+
+    /// Die Kennungen mit `"disabled": true`.
+    ///
+    /// Nur der Wahrheitswert `true` zählt: Ein fehlendes Feld oder ein anderer
+    /// Typ (auch die Zahl `1` oder der Text `"true"`) lässt den Account
+    /// sichtbar.
+    private static func disabledIDs(from accounts: [String: Any]?) -> Set<String> {
+        Set((accounts ?? [:]).compactMap { id, raw -> String? in
+            guard let entry = raw as? [String: Any],
+                  let flag = entry["disabled"] as? NSNumber,
+                  isBoolean(flag), flag.boolValue else { return nil }
+            return id
+        })
     }
 
     /// Die Identitätsmenge aus dem `accounts`-Objekt — oder `nil`, wenn sie
@@ -269,6 +318,19 @@ public enum AccountSequenceReader {
     private static func identifier(from raw: Any?) -> String? {
         guard let number = raw as? NSNumber else { return nil }
         // `true` käme als NSNumber 1 durch und markierte Account „1".
+        guard !isBoolean(number) else { return nil }
+        // `Int(exactly:)` statt `number.intValue`: Letzteres liefert bei
+        // `1e30` einen implementierungsdefinierten Wert — also eine
+        // Fantasie-Kennung, die zufällig auf einen echten Account zeigen
+        // könnte. Der Test deckt zugleich „nicht endlich" und „Bruchzahl" mit
+        // ab, denn beides ergibt hier ebenfalls `nil`.
+        guard let value = Int(exactly: number.doubleValue) else { return nil }
+        return String(value)
+    }
+
+    /// Ob die Zahl in der Datei ein Wahrheitswert war (`true`/`false`) — `as?
+    /// Bool` unterscheidet das nicht von `1`/`0`.
+    private static func isBoolean(_ number: NSNumber) -> Bool {
         #if canImport(Glibc)
         // Gemessen (Swift 6.3.3, Linux): `raw is Bool` trägt hier NICHT — die
         // Brücke lässt auch die Zahl `1` als `Bool` durch und verwürfe damit
@@ -277,16 +339,9 @@ public enum AccountSequenceReader {
         // einen bekannten Wahrheitswert ist die Entsprechung zu
         // `CFBooleanGetTypeID()` auf der Apple-Seite und trifft `true` wie
         // `false`.
-        guard type(of: number) != type(of: true as NSNumber) else { return nil }
+        return type(of: number) == type(of: true as NSNumber)
         #else
-        guard CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        return CFGetTypeID(number) == CFBooleanGetTypeID()
         #endif
-        // `Int(exactly:)` statt `number.intValue`: Letzteres liefert bei
-        // `1e30` einen implementierungsdefinierten Wert — also eine
-        // Fantasie-Kennung, die zufällig auf einen echten Account zeigen
-        // könnte. Der Test deckt zugleich „nicht endlich" und „Bruchzahl" mit
-        // ab, denn beides ergibt hier ebenfalls `nil`.
-        guard let value = Int(exactly: number.doubleValue) else { return nil }
-        return String(value)
     }
 }

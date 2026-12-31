@@ -13,7 +13,8 @@ Requires **macOS 14** or later and a working `claude-swap` installation.
 ## What it shows
 
 For each account: the usage of every limit window, when it resets, and how long that takes —
-ordered so the account with the most headroom comes first.
+ordered so the account with the most headroom comes first. Accounts you take out of rotation with
+`cswap disable` are not shown, not even the active one; `cswap enable` brings them back.
 
 The menu bar itself has two modes. **Active account** (the default) shows exactly the account
 `claude-swap` currently has selected. **Overview** shows up to three accounts picked by *role* —

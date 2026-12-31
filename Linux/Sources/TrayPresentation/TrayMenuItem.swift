@@ -22,12 +22,12 @@ public struct TrayMenuItem: Equatable, Sendable {
         case separator
         /// „Jetzt aktualisieren" (`MonitorPopoverView.swift:69-77`).
         case refresh
-        /// „Beenden" (`MonitorPopoverView.swift:292-297`). Für einen residenten
+        /// „Beenden" (`MonitorPopoverView.swift:295-300`). Für einen residenten
         /// Prozess ohne Programmmenü der einzige Weg hinaus — deshalb Pflicht
         /// und nicht Kür (Auflage 8).
         case quit
         /// „Start at login" — ankreuzbar (CM-30, macOS-Vorbild
-        /// `MonitorPopoverView.swift:170-180`). Stellung und Bedienbarkeit
+        /// `MonitorPopoverView.swift:173-183`). Stellung und Bedienbarkeit
         /// trägt ``TrayMenuItem/checkmark``; erzeugt wird der Fall nur über
         /// ``TrayMenuItem/startAtLogin(key:label:checkmark:)``.
         case startAtLogin

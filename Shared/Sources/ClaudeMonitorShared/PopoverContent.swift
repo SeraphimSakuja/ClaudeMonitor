@@ -1,7 +1,7 @@
 import Foundation
 import ClaudeMonitorCore
 
-/// Was der Hauptbereich des Detailfensters zeigt — genau **eine** der vier
+/// Was der Hauptbereich des Detailfensters zeigt — genau **eine** der fünf
 /// Möglichkeiten.
 ///
 /// Als Aufzählung in `Shared/` statt als `if`-Kette in der View: Die
@@ -15,6 +15,8 @@ public enum PopoverContent: Equatable, Sendable {
     /// Fertig gelesen, keine Accounts, kein Fehlzustand — claude-swap verwaltet
     /// tatsächlich keine Accounts.
     case empty
+    /// Wie ``empty``, aber claude-swap führt Accounts und alle sind deaktiviert.
+    case allDisabled
     /// Keine Accounts, aber ein Fehlzustand. Der Hinweisbalken erklärt die Lage
     /// bereits; ein zusätzlicher (leerer) Bereich darunter wäre nur Lärm.
     case issueOnly
@@ -30,7 +32,8 @@ public enum PopoverContent: Equatable, Sendable {
         let accounts = state.accounts(now: now)
         if !accounts.isEmpty { return .accounts(sortedByNumber(accounts)) }
         if state.issue != nil { return .issueOnly }
-        return state.isLoading ? .loading : .empty
+        if state.isLoading { return .loading }
+        return state.snapshot?.allAccountsDisabled == true ? .allDisabled : .empty
     }
 
     /// Sortiert die Kärtchen **nach Account-Nummer**, nicht nach Ranking.

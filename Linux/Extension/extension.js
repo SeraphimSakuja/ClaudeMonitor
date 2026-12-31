@@ -3,7 +3,7 @@
 // Sie rechnet nichts selbst: alle Texte kommen fertig, die einzige verarbeitete Zahl
 // ist `fraction` (Balkenbreite). Regeln stehen in popoverState.js.
 //
-// Mac-Vorbild der Maße: MonitorPopoverView.swift:32,39-50,126 · AccountCardView.swift:23-85 ·
+// Mac-Vorbild der Maße: MonitorPopoverView.swift:32,39-50,129 · AccountCardView.swift:23-85 ·
 // LimitWindowRowView.swift:25-55 (Abstand 6 :30, `?? 0` :37, leere Spalte :47-49) ·
 // IssueBannerView.swift:11-41 (Innenabstand 10 :28, Abstand 4 :12, Farbe :36-40) ·
 // Stufenfarben StatusAppearance.swift:19-25, hier gleich dem Tray-Symbol (TrayIconPixmap.swift:83-89).
