@@ -588,7 +588,7 @@
       }
     },
     "No usage data" : {
-      "comment" : "Bedienhilfen-Bezeichnung des neutralen Menüleisten-Symbols",
+      "comment" : "Bedienhilfen-Bezeichnung des neutralen Menüleisten-Symbols und Leerzustand: aktivierte Accounts ohne Zahlen",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

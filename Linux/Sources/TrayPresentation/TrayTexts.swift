@@ -128,6 +128,7 @@ public enum TrayTexts {
     public static let loading = "Loading…"
     public static let noAccounts = "No accounts in claude-swap"
     public static let allAccountsDisabled = "All accounts are disabled in claude-swap"
+    public static let noUsageData = "No usage data"
     public static let noUsableData = "No usable data"
 
     /// Modus-Zeile der Panel-Anzeige im Popover (CM-42). „Panel" ersetzt das

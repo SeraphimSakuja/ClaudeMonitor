@@ -38,19 +38,26 @@ public struct AccountsSnapshot: Sendable, Codable, Equatable {
     /// ``AccountSequenceInfo/allAccountsDisabled``). Additiv: Fehlt das Feld,
     /// gilt `false` — deshalb ohne neue Layout-Version.
     public let allAccountsDisabled: Bool
+    /// `true`, wenn claude-swap mindestens einen aktivierten Account führt, auch
+    /// ohne Zahlen in ``accounts`` (siehe
+    /// ``AccountSequenceInfo/hasEnabledAccounts``). Additiv wie
+    /// ``allAccountsDisabled``.
+    public let hasEnabledAccounts: Bool
 
     public init(
         accounts: [MonitoredAccount],
         capturedAt: Date,
         sourceSchemaVersion: Int,
         formatVersion: Int = AccountsSnapshot.currentFormatVersion,
-        allAccountsDisabled: Bool = false
+        allAccountsDisabled: Bool = false,
+        hasEnabledAccounts: Bool = false
     ) {
         self.formatVersion = formatVersion
         self.accounts = accounts
         self.capturedAt = capturedAt
         self.sourceSchemaVersion = sourceSchemaVersion
         self.allAccountsDisabled = allAccountsDisabled
+        self.hasEnabledAccounts = hasEnabledAccounts
     }
 
     /// Prüft die Layout-Version beim Decodieren hart: Ein Snapshot aus einer
@@ -78,6 +85,7 @@ public struct AccountsSnapshot: Sendable, Codable, Equatable {
         capturedAt = try container.decode(Date.self, forKey: .capturedAt)
         sourceSchemaVersion = try container.decode(Int.self, forKey: .sourceSchemaVersion)
         allAccountsDisabled = try container.decodeIfPresent(Bool.self, forKey: .allAccountsDisabled) ?? false
+        hasEnabledAccounts = try container.decodeIfPresent(Bool.self, forKey: .hasEnabledAccounts) ?? false
     }
 
     /// Accounts nach Verfügbarkeit sortiert, bester zuerst.

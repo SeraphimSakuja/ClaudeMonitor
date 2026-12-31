@@ -199,6 +199,8 @@ public enum TrayPresentation {
             items.append(.information(key: "content.empty", label: TrayTexts.noAccounts))
         case .allDisabled:
             items.append(.information(key: "content.empty", label: TrayTexts.allAccountsDisabled))
+        case .noUsageData:
+            items.append(.information(key: "content.empty", label: TrayTexts.noUsageData))
         case .accounts(let accounts):
             // Reihenfolge: nach Account-Nummer, nicht nach Ranking — das Menü
             // ist die Nachschlage-, nicht die Empfehlungsansicht

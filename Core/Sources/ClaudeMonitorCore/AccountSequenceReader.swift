@@ -68,6 +68,12 @@ public struct AccountSequenceInfo: Sendable, Equatable {
     /// ist — damit der Leerzustand nicht „keine Accounts" behauptet.
     public let allAccountsDisabled: Bool
 
+    /// `true`, wenn claude-swap mindestens einen nicht deaktivierten Account
+    /// führt — damit der Leerzustand auch dann nicht „keine Accounts" behauptet,
+    /// wenn zu diesem Account noch keine Zahlen vorliegen. Wie
+    /// ``allAccountsDisabled`` unabhängig von ``knownAccounts``.
+    public let hasEnabledAccounts: Bool
+
     /// Nichts bekannt — der Zustand bei fehlender oder unbrauchbarer Datei.
     ///
     /// ⚠️ `knownAccounts` ist hier bewusst `nil` und **nicht** `[:]`: Mit einer
@@ -82,13 +88,15 @@ public struct AccountSequenceInfo: Sendable, Equatable {
         aliases: [String: String],
         knownAccounts: [String: AccountIdentity]? = nil,
         disabledAccountIDs: Set<String> = [],
-        allAccountsDisabled: Bool = false
+        allAccountsDisabled: Bool = false,
+        hasEnabledAccounts: Bool = false
     ) {
         self.activeAccountID = activeAccountID
         self.aliases = aliases
         self.knownAccounts = knownAccounts
         self.disabledAccountIDs = disabledAccountIDs
         self.allAccountsDisabled = allAccountsDisabled
+        self.hasEnabledAccounts = hasEnabledAccounts
     }
 
     /// Kurzname dieses Accounts, falls einer hinterlegt ist.
@@ -253,7 +261,8 @@ public enum AccountSequenceReader {
             aliases: aliases,
             knownAccounts: known,
             disabledAccountIDs: disabled,
-            allAccountsDisabled: allDisabled
+            allAccountsDisabled: allDisabled,
+            hasEnabledAccounts: disabled.count < (accountsObject?.count ?? 0)
         )
     }
 

@@ -93,6 +93,7 @@ func popoverText(_ content: PopoverContent) -> String {
     case .loading: return "loading"
     case .empty: return "empty"
     case .allDisabled: return "allDisabled"
+    case .noUsageData: return "noUsageData"
     case .issueOnly: return "issueOnly"
     case .accounts(let list): return "accounts(\(list.count))"
     }

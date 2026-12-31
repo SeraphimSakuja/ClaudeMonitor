@@ -264,6 +264,9 @@ public struct TrayPopoverState: Codable, Equatable, Sendable {
             // Protokoll und die Extension bleiben unverändert.
             content = "empty"
             contentText = TrayTexts.allAccountsDisabled
+        case .noUsageData:
+            content = "empty"
+            contentText = TrayTexts.noUsageData
         case .issueOnly:
             content = "issueOnly"
             contentText = nil

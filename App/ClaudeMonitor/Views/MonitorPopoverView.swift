@@ -77,7 +77,7 @@ struct MonitorPopoverView: View {
         }
     }
 
-    /// Welcher der fünf Fälle gilt, entscheidet ``PopoverContent`` in
+    /// Welcher der sechs Fälle gilt, entscheidet ``PopoverContent`` in
     /// `Shared/` — dort ist die Verzweigung geprüft. Hier wird sie nur
     /// gezeichnet. Insbesondere gibt es keinen Fall mehr, in dem unter einem
     /// Hinweisbalken ein leerer Scrollbereich stehen bleibt.
@@ -103,6 +103,9 @@ struct MonitorPopoverView: View {
                     .foregroundStyle(.secondary)
             case .allDisabled:
                 Text("All accounts are disabled in claude-swap")
+                    .foregroundStyle(.secondary)
+            case .noUsageData:
+                Text("No usage data")
                     .foregroundStyle(.secondary)
             case .accounts(let accounts):
                 ScrollView {

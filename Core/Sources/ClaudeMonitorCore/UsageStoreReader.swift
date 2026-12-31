@@ -158,7 +158,8 @@ public struct UsageStoreReader: Sendable {
                 accounts: accounts,
                 capturedAt: now,
                 sourceSchemaVersion: ClaudeMonitorCore.supportedSchemaVersion,
-                allAccountsDisabled: sequence.allAccountsDisabled
+                allAccountsDisabled: sequence.allAccountsDisabled,
+                hasEnabledAccounts: sequence.hasEnabledAccounts
             )
         )
     }
