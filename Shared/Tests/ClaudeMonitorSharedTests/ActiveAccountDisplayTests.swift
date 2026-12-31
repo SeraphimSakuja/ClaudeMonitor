@@ -161,7 +161,7 @@ struct ActiveAccountDisplayTests {
         #expect(display.segments.map(\.displayName) == ["user1@example.com"])
     }
 
-    @Test("Ein Account, den claude-swap nicht mehr kennt, verschwindet aus der Leiste; sind alle deaktiviert, behauptet das Fenster nicht, es gebe keine")
+    @Test("Ein Account, den claude-swap nicht mehr kennt, verschwindet aus der Leiste; führt claude-swap aktivierte ohne Zahlen oder nur deaktivierte, behauptet das Fenster nicht, es gebe keine")
     func removedAccountLeavesTheMenuBar() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ClaudeMonitorSequenceTests-\(UUID().uuidString)", isDirectory: true)
@@ -186,6 +186,8 @@ struct ActiveAccountDisplayTests {
         #expect(state.issue == nil)
         #expect(state.snapshot?.accounts.isEmpty == true)
         #expect(MenuBarDisplay.make(for: state, mode: .overview, now: Fixture.now).segments.isEmpty)
+        // „2" ist aktiviert, hat aber noch keine Zahlen.
+        #expect(PopoverContent.make(for: state, now: Fixture.now) == .noUsageData)
 
         // Nun führt claude-swap den Account, aber deaktiviert.
         try Data("""
