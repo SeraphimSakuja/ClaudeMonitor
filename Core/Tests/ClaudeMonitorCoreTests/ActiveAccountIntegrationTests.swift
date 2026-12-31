@@ -137,7 +137,7 @@ struct ActiveAccountIntegrationTests {
         #expect(snapshot.accounts.map(\.displayName) == ["user1@example.com", "user2@example.com"])
     }
 
-    @Test("Beim Lesen über die Fundstelle wird die Geschwisterdatei mitgenommen")
+    @Test("Beim Lesen über die Fundstelle wird die Geschwisterdatei mitgenommen; ein deaktiviertes Konto verschwindet beim nächsten Lesen, auch das aktive")
     func readMergesSequenceFromDisk() throws {
         let root = try TestSupport.temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -163,6 +163,24 @@ struct ActiveAccountIntegrationTests {
 
         #expect(snapshot.accounts.map(\.isActive) == [false, true])
         #expect(snapshot.accounts.map(\.displayName) == ["user1@example.com", "second"])
+
+        // `cswap disable 2`: dieselbe Datei, nur der Schalter am aktiven Konto.
+        try Data("""
+        {"activeAccountNumber": 2,
+         "accounts": {
+           "1": {"email": "user1@example.com",
+                 "organizationUuid": "00000000-0000-4000-8000-000000000001"},
+           "2": {"email": "user2@example.com",
+                 "organizationUuid": "00000000-0000-4000-8000-000000000002",
+                 "alias": "second",
+                 "disabled": true}
+         }}
+        """.utf8).write(to: root.appending(path: UsageStoreLocator.sequenceFileName))
+
+        let afterDisable = try #require(reader.read(contentsOf: store, now: now).snapshot)
+
+        #expect(afterDisable.accounts.map(\.id) == ["1"])
+        #expect(afterDisable.accounts.contains(where: \.isActive) == false)
     }
 
     // MARK: - Regel: sequence.json bestimmt, WELCHE Accounts es gibt
