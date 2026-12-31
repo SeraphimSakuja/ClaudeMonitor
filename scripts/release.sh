@@ -17,8 +17,19 @@
 #   mit `method = developer-id` entfernt es. Schritt 5 prüft das nach, statt sich
 #   darauf zu verlassen.
 #
-# EINMALIGE VORBEREITUNG — Zugangsdaten für die Notarisierung im Schlüsselbund
-# ablegen. Sie liegen danach dort und tauchen nie in diesem Repository auf:
+# EINMALIGE VORBEREITUNG — Zugangsdaten für die Notarisierung. Sie tauchen nie in
+# diesem Repository auf. Zwei Wege, das Skript wählt selbst:
+#
+# 1. VORGABE: App-Store-Connect-Schlüssel als Datei außerhalb des Repos. Sie
+#    kommt ohne den datengeschützten Schlüsselbund aus und geht auch bei
+#    gesperrtem Mac.
+#      Schlüssel       <Wurzel>/.secrets/DragonSphere/api_key_fastlane.p8
+#                      (überschreibbar: CLAUDEMONITOR_NOTARY_KEY)
+#      Key-ID, Issuer  Zeilen ASC_DELIVER_KEY_ID=… und ASC_DELIVER_ISSUER_ID=…
+#                      in <Wurzel>/.secrets/secrets.env
+#
+# 2. Fehlt davon etwas: ein Profil im Schlüsselbund (Name überschreibbar:
+#    NOTARY_PROFILE), einmalig angelegt mit
 #
 #   xcrun notarytool store-credentials "ClaudeMonitor-Notary" \
 #     --key      <Pfad zum App-Store-Connect-Schlüssel .p8> \
@@ -89,6 +100,34 @@ if [ -z "$MF_WURZEL" ]; then
 fi
 
 SPARKLE_KEY_FILE="${CLAUDEMONITOR_SPARKLE_KEY:-$MF_WURZEL/.secrets/ClaudeMonitor/sparkle_ed25519.key}"
+
+# Zugang zur Notarisierung (siehe Kopf): Schlüsseldatei als Vorgabe, fehlt etwas
+# davon, das Schlüsselbund-Profil.
+NOTARY_KEY_FILE="${CLAUDEMONITOR_NOTARY_KEY:-$MF_WURZEL/.secrets/DragonSphere/api_key_fastlane.p8}"
+SECRETS_ENV="$MF_WURZEL/.secrets/secrets.env"
+
+# Liest genau EINEN Wert. Bewusst ohne `source`: Die Datei trägt die Zugangsdaten
+# aller Projekte, und nichts davon gehört in die Umgebung der Kindprozesse.
+secret_value() {
+  [ -r "$SECRETS_ENV" ] || return 0
+  sed -n "s/^$1=//p" "$SECRETS_ENV" | tail -n 1 | tr -d "\"'[:space:]"
+}
+
+NOTARY_KEY_ID="$(secret_value ASC_DELIVER_KEY_ID)"
+NOTARY_ISSUER_ID="$(secret_value ASC_DELIVER_ISSUER_ID)"
+
+# NOTARY_WAY und NOTARY_HINT gehen in Meldungen ein — deshalb ohne Key-ID, Issuer
+# und Schlüsselpfad (Apples Dateiname AuthKey_<Key-ID>.p8 trägt die Key-ID).
+if [ -f "$NOTARY_KEY_FILE" ] && [ -r "$NOTARY_KEY_FILE" ] \
+    && [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_ID" ]; then
+  NOTARY_AUTH=(--key "$NOTARY_KEY_FILE" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+  NOTARY_WAY="Schlüsseldatei"
+  NOTARY_HINT="--key <Schlüsseldatei> --key-id <ASC_DELIVER_KEY_ID> --issuer <ASC_DELIVER_ISSUER_ID>"
+else
+  NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
+  NOTARY_WAY="Schlüsselbund-Profil „$NOTARY_PROFILE\" (Schlüsseldatei, Key-ID oder Issuer fehlt)"
+  NOTARY_HINT="--keychain-profile $NOTARY_PROFILE"
+fi
 
 # Die Teil-Plist der Arbeitskopie mit den Sparkle-Keys. Xcode MERGT sie beim
 # Bauen mit den generierten Keys ins Bundle — dass das passiert, prüft der
@@ -269,8 +308,9 @@ security find-identity -v -p codesigning \
   | grep -q "Developer ID Application" \
   || fail "Kein „Developer ID Application\"-Zertifikat im Schlüsselbund."
 
-xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
-  || fail "Kein notarytool-Profil „$NOTARY_PROFILE\". Siehe Kopf dieser Datei."
+xcrun notarytool history "${NOTARY_AUTH[@]}" >/dev/null 2>&1 \
+  || fail "notarytool-Zugang fehlgeschlagen. Benutzter Weg: $NOTARY_WAY.
+  Siehe Kopf dieser Datei."
 
 # Versionen: ZWEI Größen, nicht eine.
 #   SHORT_VERSION (CFBundleShortVersionString) → DMG-Name, Tag, Menschen.
@@ -418,7 +458,8 @@ RELEASE_NOTES="$RELEASES_DIR/ClaudeMonitor-$SHORT_VERSION.md"
 # WÄCHTER: Sparkle-Werkzeuge auflösbar (setzt SPARKLE_BIN).
 resolve_sparkle_tools "$DERIVED_PRODUCTS"
 
-echo "  ✓ Zertifikat, notarytool-Profil, Signaturschlüssel, Release Notes"
+echo "  ✓ Zertifikat, Notarisierungs-Zugang, Signaturschlüssel, Release Notes"
+echo "  ✓ Notarisierung über: $NOTARY_WAY"
 echo "  ✓ Signaturschlüssel gehört zum Vertrauensanker $SPARKLE_PUBLIC_KEY"
 echo "  ✓ Version $SHORT_VERSION (Build $BUILD_VERSION)"
 echo "  ✓ Sparkle-Werkzeuge: $SPARKLE_BIN"
@@ -548,8 +589,8 @@ echo "  ✓ alle verschachtelten Objekte: TeamIdentifier=$TEAM_ID, Hardened Runt
 step "7/11  Notarisieren (kann einige Minuten dauern)"
 ZIP="$BUILD_DIR/ClaudeMonitor-notarize.zip"
 ditto -c -k --keepParent "$APP" "$ZIP"
-xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait \
-  || fail "Notarisierung abgelehnt. Details: xcrun notarytool log <id> --keychain-profile $NOTARY_PROFILE"
+xcrun notarytool submit "$ZIP" "${NOTARY_AUTH[@]}" --wait \
+  || fail "Notarisierung abgelehnt. Details: xcrun notarytool log <id> $NOTARY_HINT"
 rm -f "$ZIP"
 
 # Erst stapeln, DANN verpacken. Andersherum enthielte das DMG eine .app ohne
