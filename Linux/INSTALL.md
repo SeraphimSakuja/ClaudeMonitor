@@ -42,7 +42,7 @@ Nothing else. The binary carries its own Swift runtime and links against six ent
 ## Download and verify
 
 Take `claude-monitor-tray-<version>-linux-x86_64.tar.gz` and the matching `.sha256` file from
-[Releases](../../releases), then check the archive **before** unpacking it:
+[Releases](https://github.com/SeraphimSakuja/ClaudeMonitor/releases), then check the archive **before** unpacking it:
 
 ```sh
 sha256sum -c claude-monitor-tray-<version>-linux-x86_64.tar.gz.sha256
