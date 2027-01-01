@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>ClaudeMonitor</title>
         <item>
+            <title>1.0.4</title>
+            <pubDate>Fri, 01 Jan 2027 07:41:45 +0100</pubDate>
+            <link>https://github.com/SeraphimSakuja/ClaudeMonitor</link>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink sparkle:edSignature="R5z47hnPH56/kx8dNisEyieDSKwzJ0ai2pfThu/bMiGMOwCjWwDQ3Uc5gnq4RiTJkoaFnZBMgq1C3c14d+D/BA==" sparkle:length="914">https://seraphimsakuja.github.io/ClaudeMonitor/ClaudeMonitor-1.0.4.md</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/SeraphimSakuja/ClaudeMonitor/releases/download/v1.0.4/ClaudeMonitor-1.0.4.dmg" length="2214312" type="application/octet-stream" sparkle:edSignature="YW5Q7Z1Md5qOzEzWR0bwGzPyZo//94zBL8vGXlSQi/fQVUO85W73rWtwcSainU96WZXVkixEOkUmAAjHaNPSBQ=="/>
+        </item>
+        <item>
             <title>1.0.3</title>
             <pubDate>Tue, 24 Nov 2026 11:07:18 +0100</pubDate>
             <link>https://github.com/SeraphimSakuja/ClaudeMonitor</link>
@@ -48,6 +58,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: hase1KoK6XLzhAeNvZdrYbXl3B0Bd0s9CkuJ8n2UJmrxZotlvfsLgUtE5VAb/Vt+TrdT6S9gRv56+m8yGGmzBA==
-length: 4258
+edSignature: mOUBGOYShj5PThyWKGsbHWAw1KiKpDui+W1zVqFAmoh8v6Q7P/xAQX5AzooFZpVXQp06Duvbpf5NYhsJ/kBtCg==
+length: 5215
 -->
