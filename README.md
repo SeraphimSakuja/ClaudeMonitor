@@ -66,10 +66,12 @@ during the next tidy-up.
 
 ### Linux
 
-`claude-monitor-tray` is a single self-contained binary for the GNOME/KDE panel. On GNOME 50 it installs its own panel extension with `--install-gnome-extension`. It **will be
-released as a downloadable tarball** (`.tar.gz`) with a `sha256` file next to it — no package
-repository and no `.deb`. Not for want of tooling, but because a package wants a repository behind
-it, and that means a foreign account, a maintenance duty and a promise that is hard to take back.
+`claude-monitor-tray` is a single self-contained binary for the GNOME/KDE panel. On GNOME 50 it
+installs its own panel extension with `--install-gnome-extension`. It **is released as a
+downloadable tarball** (`.tar.gz`) on [Releases](../../releases) with a `sha256` file next to it —
+no package repository and no `.deb`. Not for want of tooling, but because a package wants a
+repository behind it, and that means a foreign account, a maintenance duty and a promise that is
+hard to take back.
 
 ```sh
 sha256sum -c claude-monitor-tray-<version>-linux-x86_64.tar.gz.sha256
@@ -122,7 +124,7 @@ host — the same two hosts.
 | `Shared/` | The layer shared by app and widget: snapshot transport plus all display rules — also SwiftPM, also testable without Xcode |
 | `App/` | The menu bar app (Xcode project) |
 | `scripts/` | `release.sh` builds the notarised DMG and the appcast, then verifies both; `release-linux.sh` is its twin for the Linux tarball |
-| `Linux/` | The Linux side: a headless smoke tool (a development aid) and `claude-monitor-tray`, the resident panel process, which **will be released as a downloadable tarball** |
+| `Linux/` | The Linux side: a headless smoke tool (a development aid) and `claude-monitor-tray`, the resident panel process, which **is released as a downloadable tarball** |
 
 Display rules deliberately live in `Shared/` rather than the app target: the widget extension needs
 exactly the same formatting, and two copies are guaranteed to drift. It also means the rules are
