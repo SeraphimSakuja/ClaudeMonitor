@@ -182,8 +182,8 @@ you want to change it.
 
 The Linux panel process `claude-monitor-tray` builds and passes its tests, and its packaging is in
 place (`scripts/release-linux.sh`); it needs `glibc ≥ 2.38` and `GLIBCXX ≥ 3.4.32`. The Linux
-release v1.0.3 (build 4) is published as a tarball at
-<https://github.com/SeraphimSakuja/ClaudeMonitor/releases/tag/v1.0.3>; setup and checksum are in
+release v1.0.4 (build 5) is published as a tarball at
+<https://github.com/SeraphimSakuja/ClaudeMonitor/releases/tag/v1.0.4>; setup and checksum are in
 [`Linux/INSTALL.md`](Linux/INSTALL.md).
 
 ## License
